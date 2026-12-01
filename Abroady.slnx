@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Abroady.Api/Abroady.Api.csproj" />
+    <Project Path="src/Abroady.Domain/Abroady.Domain.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Abroady.Domain.Tests/Abroady.Domain.Tests.csproj" />
+  </Folder>
+</Solution>
