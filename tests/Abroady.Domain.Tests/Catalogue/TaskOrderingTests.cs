@@ -89,4 +89,18 @@ public class TaskOrderingTests
 
         Assert.Contains("missing", exception.Message);
     }
+
+    [Fact]
+    public void Order_DuplicateIds_ThrowsWithDuplicateId()
+    {
+        TaskTemplate a = new("a", "Task A", []);
+        TaskTemplate b = new("a", "Task B", []);
+        TaskTemplate c = new("cpr-number", "Task C", []);
+        TaskTemplate d = new("cpr-number", "Task D", []);
+        List<TaskTemplate> tasks = [b, a, c, d];
+
+        var exception = Assert.Throws<InvalidCatalogueException>(() => TaskOrdering.Order(tasks));
+
+        Assert.Contains("cpr-number", exception.Message);
+    }
 }

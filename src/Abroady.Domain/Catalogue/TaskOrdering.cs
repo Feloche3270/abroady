@@ -4,6 +4,20 @@ public static class TaskOrdering
 {
     public static IReadOnlyList<TaskTemplate> Order(IReadOnlyCollection<TaskTemplate> templates)
     {
+        string message = "";
+        var duplicates = templates
+            .GroupBy(task => task.Id)
+            .Where(group => group.Count() > 1)
+            .Select(group => group.Key)
+            .ToList();
+
+        message = string.Join(", ", duplicates);
+
+        if (duplicates.Count > 0)
+        {
+            throw new InvalidCatalogueException($"ID duplicated: '{message}'.");
+        }
+
         var byId = templates.ToDictionary(task => task.Id);
 
         List<TaskTemplate> results = [];
