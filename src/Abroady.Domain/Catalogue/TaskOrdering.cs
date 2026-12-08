@@ -18,7 +18,12 @@ public static class TaskOrdering
 
             foreach (string dependencyId in task.Dependencies)
             {
-                Visit(byId[dependencyId]);
+                if (!byId.TryGetValue(dependencyId, out var dependency))
+                {
+                    throw new InvalidCatalogueException($"Task '{task.Id}' depends on unknown task '{dependencyId}'.");
+                }
+
+                Visit(dependency);
             }
 
             results.Add(task);

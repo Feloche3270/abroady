@@ -77,4 +77,16 @@ public class TaskOrderingTests
 
         Assert.Equal([], actual);
     }
+
+    [Fact]
+    public void Order_DependencyOnUnknownTask_ThrowsWithMissingId()
+    {
+        TaskTemplate a = new("a", "Task A", []);
+        TaskTemplate b = new("b", "Task B", ["missing"]);
+        List<TaskTemplate> tasks = [b, a];
+
+        var exception = Assert.Throws<InvalidCatalogueException>(() => TaskOrdering.Order(tasks));
+
+        Assert.Contains("missing", exception.Message);
+    }
 }
