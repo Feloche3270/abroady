@@ -103,4 +103,19 @@ public class TaskOrderingTests
 
         Assert.Contains("cpr-number", exception.Message);
     }
+
+    [Fact]
+    public void Order_DependencyCycle_ThrowsWithCycleTasks()
+    {
+        TaskTemplate a = new("cpr-number", "Task A", ["dicit"]);
+        TaskTemplate b = new("dicit", "Task B", ["cpr-number"]);
+
+
+        List<TaskTemplate> tasks = [b, a];
+
+        var exception = Assert.Throws<InvalidCatalogueException>(() => TaskOrdering.Order(tasks));
+
+        Assert.Contains("cpr-number" ,exception.Message);
+        Assert.Contains("dicit", exception.Message);
+    }
 }
