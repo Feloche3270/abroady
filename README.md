@@ -27,6 +27,16 @@ dotnet test
 
 ## Design
 
+### Task ordering
+
+Tasks are ordered so that every task comes after the tasks it depends on.
+
+The ordering uses a depth-first search: before a task is placed, all its dependencies are placed first. Each task and each dependency is visited once, so the ordering runs in O(tasks + dependencies).
+
+A dependency cycle is detected when a task's dependency is already in the path currently being visited. The error names the tasks of the cycle, for example `dicit -> cpr-number -> dicit`.
+
+Invalid task data throws an `InvalidCatalogueException` that names the problem: a dependency cycle, a duplicate task id, or a dependency on an unknown task.
+
 ## License
 
 All rights reserved. See [LICENSE](LICENSE).
