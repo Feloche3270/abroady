@@ -115,7 +115,7 @@ public class TaskOrderingTests
 
         var exception = Assert.Throws<InvalidCatalogueException>(() => TaskOrdering.Order(tasks));
 
-        Assert.Contains("cpr-number" ,exception.Message);
+        Assert.Contains("cpr-number", exception.Message);
         Assert.Contains("dicit", exception.Message);
     }
 }

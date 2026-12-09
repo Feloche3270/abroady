@@ -4,7 +4,7 @@ public static class TaskOrdering
 {
     public static IReadOnlyList<TaskTemplate> Order(IReadOnlyCollection<TaskTemplate> templates)
     {
-        
+
         var duplicates = templates
             .GroupBy(task => task.Id)
             .Where(group => group.Count() > 1)
@@ -21,7 +21,7 @@ public static class TaskOrdering
 
         List<TaskTemplate> results = [];
         HashSet<string> placed = [];
-        List<string> path = []; 
+        List<string> path = [];
 
         void Visit(TaskTemplate task)
         {
