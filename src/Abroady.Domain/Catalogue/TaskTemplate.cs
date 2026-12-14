@@ -1,3 +1,5 @@
-﻿namespace Abroady.Domain.Catalogue;
+﻿using Abroady.Domain.Catalogue.Conditions;
 
-public record TaskTemplate(string Id, string Title, IReadOnlyList<string> Dependencies);
+namespace Abroady.Domain.Catalogue;
+
+public record TaskTemplate(string Id, string Title, IReadOnlyList<string> Dependencies, IReadOnlyList<ICondition> Conditions);
