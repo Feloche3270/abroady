@@ -6,8 +6,8 @@ public class TaskOrderingTests
     [Fact]
     public void Order_TaskDependsOnAnother_DependencyComesFirst()
     {
-        TaskTemplate a = new("a", "Task A", []);
-        TaskTemplate b = new("b", "Task B", ["a"]);
+        TaskTemplate a = new("a", "Task A", [], []);
+        TaskTemplate b = new("b", "Task B", ["a"], []);
 
         List<TaskTemplate> tasks = [b, a];
         IReadOnlyList<TaskTemplate> ordered = TaskOrdering.Order(tasks);
@@ -19,9 +19,9 @@ public class TaskOrderingTests
     [Fact]
     public void Order_ChainOfDependencies_DeepestDependencyComesFirst()
     {
-        TaskTemplate a = new("a", "Task A", []);
-        TaskTemplate b = new("b", "Task B", ["a"]);
-        TaskTemplate c = new("c", "Task C", ["b"]);
+        TaskTemplate a = new("a", "Task A", [], []);
+        TaskTemplate b = new("b", "Task B", ["a"], []);
+        TaskTemplate c = new("c", "Task C", ["b"], []);
 
         List<TaskTemplate> tasks = [c, b, a];
         IReadOnlyList<TaskTemplate> ordered = TaskOrdering.Order(tasks);
@@ -33,10 +33,10 @@ public class TaskOrderingTests
     [Fact]
     public void Order_TwoTasksDependOnSameTask_EachTaskComesAfterItsDependencies()
     {
-        TaskTemplate a = new("a", "Task A", []);
-        TaskTemplate b = new("b", "Task B", ["a"]);
-        TaskTemplate c = new("c", "Task C", ["b"]);
-        TaskTemplate d = new("d", "Task D", ["b"]);
+        TaskTemplate a = new("a", "Task A", [], []);
+        TaskTemplate b = new("b", "Task B", ["a"], []);
+        TaskTemplate c = new("c", "Task C", ["b"], []);
+        TaskTemplate d = new("d", "Task D", ["b"], []);
 
         List<TaskTemplate> tasks = [c, b, a, d];
         IReadOnlyList<TaskTemplate> ordered = TaskOrdering.Order(tasks);
@@ -56,10 +56,10 @@ public class TaskOrderingTests
     [Fact]
     public void Order_NoDependencies_KeepsInputOrder()
     {
-        TaskTemplate a = new("a", "Task A", []);
-        TaskTemplate b = new("b", "Task B", []);
-        TaskTemplate c = new("c", "Task C", []);
-        TaskTemplate d = new("d", "Task D", []);
+        TaskTemplate a = new("a", "Task A", [], []);
+        TaskTemplate b = new("b", "Task B", [], []);
+        TaskTemplate c = new("c", "Task C", [], []);
+        TaskTemplate d = new("d", "Task D", [], []);
 
         List<TaskTemplate> tasks = [c, b, a, d];
         IReadOnlyList<TaskTemplate> ordered = TaskOrdering.Order(tasks);
@@ -81,8 +81,8 @@ public class TaskOrderingTests
     [Fact]
     public void Order_DependencyOnUnknownTask_ThrowsWithMissingId()
     {
-        TaskTemplate a = new("a", "Task A", []);
-        TaskTemplate b = new("b", "Task B", ["missing"]);
+        TaskTemplate a = new("a", "Task A", [], []);
+        TaskTemplate b = new("b", "Task B", ["missing"], []);
         List<TaskTemplate> tasks = [b, a];
 
         var exception = Assert.Throws<InvalidCatalogueException>(() => TaskOrdering.Order(tasks));
@@ -93,10 +93,10 @@ public class TaskOrderingTests
     [Fact]
     public void Order_DuplicateIds_ThrowsWithDuplicateId()
     {
-        TaskTemplate a = new("a", "Task A", []);
-        TaskTemplate b = new("a", "Task B", []);
-        TaskTemplate c = new("cpr-number", "Task C", []);
-        TaskTemplate d = new("cpr-number", "Task D", []);
+        TaskTemplate a = new("a", "Task A", [], []);
+        TaskTemplate b = new("a", "Task B", [], []);
+        TaskTemplate c = new("cpr-number", "Task C", [], []);
+        TaskTemplate d = new("cpr-number", "Task D", [], []);
         List<TaskTemplate> tasks = [b, a, c, d];
 
         var exception = Assert.Throws<InvalidCatalogueException>(() => TaskOrdering.Order(tasks));
@@ -107,8 +107,8 @@ public class TaskOrderingTests
     [Fact]
     public void Order_DependencyCycle_ThrowsWithCycleTasks()
     {
-        TaskTemplate a = new("cpr-number", "Task A", ["dicit"]);
-        TaskTemplate b = new("dicit", "Task B", ["cpr-number"]);
+        TaskTemplate a = new("cpr-number", "Task A", ["dicit"], []);
+        TaskTemplate b = new("dicit", "Task B", ["cpr-number"], []);
 
 
         List<TaskTemplate> tasks = [b, a];
