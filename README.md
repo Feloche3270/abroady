@@ -37,6 +37,14 @@ A dependency cycle is detected when a task's dependency is already in the path c
 
 Invalid task data throws an `InvalidCatalogueException` that names the problem: a dependency cycle, a duplicate task id, or a dependency on an unknown task.
 
+### Task selection
+
+Tasks are selected from the user's profile, which describes the person's situation: destination, arrival date, job start date, EU citizenship, signed contract and housing.
+
+A task can have conditions. It applies only if all of them are met by the profile, and a task with no condition applies to everyone. Each task declares its own conditions, so a task that is only useful for a visa holder carries the same condition as the visa.
+
+The full catalogue is ordered first, then the tasks that don't apply are removed. Removing tasks keeps the order valid, and a dependency that doesn't apply is simply ignored. If tasks were removed first, a task like "tax-card" that depends on "work-visa" would fail ordering with an unknown dependency for any profile the visa doesn't apply to.
+
 ## License
 
 All rights reserved. See [LICENSE](LICENSE).
