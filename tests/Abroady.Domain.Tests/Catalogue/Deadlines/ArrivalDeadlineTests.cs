@@ -18,7 +18,7 @@ public class ArrivalDeadlineTests
         ArrivalDeadline deadline = new(days);
 
         var actual = deadline.DueDateFor(profile);
-        
+
         Assert.Equal(expected, actual);
     }
 
