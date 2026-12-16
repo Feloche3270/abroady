@@ -45,6 +45,18 @@ A task can have conditions. It applies only if all of them are met by the profil
 
 The full catalogue is ordered first, then the tasks that don't apply are removed. Removing tasks keeps the order valid, and a dependency that doesn't apply is simply ignored. If tasks were removed first, a task like "tax-card" that depends on "work-visa" would fail ordering with an unknown dependency for any profile the visa doesn't apply to.
 
+### Deadlines
+
+A task can have a deadline rule, which computes its due date from the profile, or no deadline at all.
+
+There are three deadline rules:
+
+- N days before or after the arrival date
+- N days before or after the job start date
+- a fixed date, the same for every profile
+
+If a profile has no job start date, tasks relative to it have no due date.
+
 ## License
 
 All rights reserved. See [LICENSE](LICENSE).
