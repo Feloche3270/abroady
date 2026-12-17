@@ -57,6 +57,14 @@ There are three deadline rules:
 
 If a profile has no job start date, tasks relative to it have no due date.
 
+### Plan generation
+
+A plan is a copy: each plan task keeps its id, its title, the dependencies that apply to the profile, and its due date. Changes to the catalogue don't change existing plans.
+
+The main rule of a plan is: **no task is due later than any task that depends on it**. A dependency without a due date receives one from the tasks that depend on it.
+
+To apply this rule, tasks are visited in reverse dependency order, so each due date is final before it's pushed down to the task's dependencies, in a single pass.
+
 ## License
 
 All rights reserved. See [LICENSE](LICENSE).
