@@ -68,4 +68,106 @@ public class PlanGeneratorTests
 
         Assert.Equal(["housing"], actual.Dependencies);
     }
+
+    [Fact]
+    public void Generate_DependencyDueLater_TakesTaskDueDate()
+    {
+        FixedDateDeadline deadlineA = new(new DateOnly(2027, 1, 1));
+        FixedDateDeadline deadlineB = new(new DateOnly(2026, 12, 25));
+        TaskTemplate a = new("a", "Task A", [], [], deadlineA);
+        TaskTemplate b = new("b", "Task B", ["a"], [], deadlineB);
+        List<TaskTemplate> tasks = [a, b];
+        RelocationProfile profile = TestProfiles.CreateProfile();
+
+        var plan = PlanGenerator.Generate(tasks, profile);
+        var actual = plan.Tasks.Single(task => task.Id == "a");
+
+        Assert.Equal(new DateOnly(2026, 12, 25), actual.DueDate);
+    }
+
+    [Fact]
+    public void Generate_ChainOfDependencies_AdjustedTransitively()
+    {
+        FixedDateDeadline deadlineA = new(new DateOnly(2026, 12, 25));
+        FixedDateDeadline deadlineB = new(new DateOnly(2027, 1, 1));
+        FixedDateDeadline deadlineC = new(new DateOnly(2026, 12, 28));
+        TaskTemplate c = new("c", "Task C", [], [], deadlineC);
+        TaskTemplate b = new("b", "Task B", ["c"], [], deadlineB);
+        TaskTemplate a = new("a", "Task A", ["b"], [], deadlineA);
+        List<TaskTemplate> tasks = [a, b, c];
+        RelocationProfile profile = TestProfiles.CreateProfile();
+
+        var plan = PlanGenerator.Generate(tasks, profile);
+        var actualC = plan.Tasks.Single(task => task.Id == "c");
+        var actualB = plan.Tasks.Single(task => task.Id == "b");
+
+        Assert.Equal(new DateOnly(2026, 12, 25), actualC.DueDate);
+        Assert.Equal(new DateOnly(2026, 12, 25), actualB.DueDate);
+    }
+
+    [Fact]
+    public void Generate_DependencyAlreadyEarlier_KeepsItsDueDate()
+    {
+        FixedDateDeadline deadlineA = new(new DateOnly(2026, 12, 20));
+        FixedDateDeadline deadlineB = new(new DateOnly(2026, 12, 25));
+        TaskTemplate a = new("a", "Task A", [], [], deadlineA);
+        TaskTemplate b = new("b", "Task B", ["a"], [], deadlineB);
+        List<TaskTemplate> tasks = [a, b];
+        RelocationProfile profile = TestProfiles.CreateProfile();
+
+        var plan = PlanGenerator.Generate(tasks, profile);
+        var actual = plan.Tasks.Single(task => task.Id == "a");
+
+        Assert.Equal(new DateOnly(2026, 12, 20), actual.DueDate);
+    }
+
+    [Fact]
+    public void Generate_SeveralDependents_DependencyTakesEarliest()
+    {
+        FixedDateDeadline deadlineA = new(new DateOnly(2027, 1, 1));
+        FixedDateDeadline deadlineB = new(new DateOnly(2026, 12, 25));
+        FixedDateDeadline deadlineC = new(new DateOnly(2026, 12, 22));
+        TaskTemplate a = new("a", "Task A", [], [], deadlineA);
+        TaskTemplate b = new("b", "Task B", ["a"], [], deadlineB);
+        TaskTemplate c = new("c", "Task C", ["a"], [], deadlineC);
+        List<TaskTemplate> tasks = [a, b, c];
+        RelocationProfile profile = TestProfiles.CreateProfile();
+
+        var plan = PlanGenerator.Generate(tasks, profile);
+        var actual = plan.Tasks.Single(task => task.Id == "a");
+
+        Assert.Equal(new DateOnly(2026, 12, 22), actual.DueDate);
+    }
+
+    [Fact]
+    public void Generate_DependencyWithoutDueDate_TakesTaskDueDate()
+    {
+        FixedDateDeadline deadlineB = new(new DateOnly(2026, 12, 25));
+        TaskTemplate a = new("a", "Task A", [], []);
+        TaskTemplate b = new("b", "Task B", ["a"], [], deadlineB);
+        List<TaskTemplate> tasks = [a, b];
+        RelocationProfile profile = TestProfiles.CreateProfile();
+
+        var plan = PlanGenerator.Generate(tasks, profile);
+        var actual = plan.Tasks.Single(task => task.Id == "a");
+
+        Assert.Equal(new DateOnly(2026, 12, 25), actual.DueDate);
+    }
+
+    [Fact]
+    public void Generate_TaskWithoutDueDate_StaysWithoutDueDate()
+    {
+        FixedDateDeadline deadlineA = new(new DateOnly(2026, 12, 25));
+        TaskTemplate a = new("a", "Task A", [], [], deadlineA);
+        TaskTemplate b = new("b", "Task B", ["a"], []);
+        List<TaskTemplate> tasks = [a, b];
+        RelocationProfile profile = TestProfiles.CreateProfile();
+
+        var plan = PlanGenerator.Generate(tasks, profile);
+        var actual = plan.Tasks.Single(task => task.Id == "b");
+        var actualA = plan.Tasks.Single(task => task.Id == "a");
+
+        Assert.Null(actual.DueDate);
+        Assert.Equal(new DateOnly(2026, 12, 25), actualA.DueDate);
+    }
 }
