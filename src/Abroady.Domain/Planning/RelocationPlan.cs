@@ -24,6 +24,26 @@ public record RelocationPlan(IReadOnlyList<PlanTask> Tasks)
 
         }
     }
+
+    private void EnsureNoStartedDependents(PlanTask target, PlanTaskStatus newStatus)
+    {
+        if (target.Status == PlanTaskStatus.Done && newStatus != PlanTaskStatus.Done)
+        {
+            List<string> related = [];
+            foreach (var task in Tasks)
+            {
+                if (task.Dependencies.Contains(target.Id) && task.Status != PlanTaskStatus.ToDo)
+                {
+                    related.Add(task.Id);
+                }
+            }
+            if (related.Count > 0)
+            {
+                throw new InvalidStatusTransitionException($"Cannot reopen: '{target.Id}': dependent tasks already started: {string.Join(", ", related)}.");
+            }
+        }
+    }
+
     public RelocationPlan ChangeStatus(string taskId, PlanTaskStatus newStatus)
     {
         var target = Tasks.SingleOrDefault(task => task.Id == taskId);
@@ -34,6 +54,8 @@ public record RelocationPlan(IReadOnlyList<PlanTask> Tasks)
         }
 
         EnsureDependencyIsDone(target, newStatus);
+
+        EnsureNoStartedDependents(target, newStatus);
 
         var newList = Tasks
             .Select(task => task.Id == taskId ? task with { Status = newStatus } : task)

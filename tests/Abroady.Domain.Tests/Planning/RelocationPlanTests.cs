@@ -57,6 +57,28 @@ public class RelocationPlanTests
     }
 
     [Fact]
+    public void ChangeStatus_ReopenWithDependentStarted_Throws()
+    {
+        var plan = new RelocationPlan([TestPlanTask.CreatePlanTask("inProgress", PlanTaskStatus.InProgress, ["done"]), TestPlanTask.CreatePlanTask("done", PlanTaskStatus.Done)]);
+
+        var exception = Assert.Throws<InvalidStatusTransitionException>(() => plan.ChangeStatus("done", PlanTaskStatus.InProgress));
+
+        Assert.Contains("inProgress", exception.Message);
+    }
+
+    [Fact]
+    public void ChangeStatus_ReopenWithDependentsToDo_UpdatesStatus()
+    {
+        var plan = new RelocationPlan([TestPlanTask.CreatePlanTask("toDo", PlanTaskStatus.ToDo, ["done"]), TestPlanTask.CreatePlanTask("done", PlanTaskStatus.Done)]);
+
+        var newPlan = plan.ChangeStatus("done", PlanTaskStatus.InProgress);
+        var actual = newPlan.Tasks.Single(task => task.Id == "done");
+
+        Assert.Equal("done", actual.Id);
+        Assert.Equal(PlanTaskStatus.InProgress, actual.Status);
+    }
+
+    [Fact]
     public void ChangeStatus_UnknownTask_Throws()
     {
         var plan = new RelocationPlan([TestPlanTask.CreatePlanTask("a", PlanTaskStatus.ToDo, ["notDone"]), TestPlanTask.CreatePlanTask("notDone", PlanTaskStatus.InProgress)]);
