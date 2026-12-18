@@ -50,7 +50,8 @@ public static class PlanGenerator
                 task.Id,
                 task.Title,
                 task.Dependencies.Where(dependencyId => selectedIds.Contains(dependencyId)).ToList(),
-                dueDates[task.Id]))
+                dueDates[task.Id],
+                default(PlanTaskStatus)))
             .ToList();
 
         var relocationPlan = new RelocationPlan(planTasks);
