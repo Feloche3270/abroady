@@ -1,9 +1,48 @@
 ﻿using System.Net.NetworkInformation;
 
+using Abroady.Domain.Catalogue;
+
+using static System.Runtime.InteropServices.JavaScript.JSType;
+
 namespace Abroady.Domain.Planning;
 
 public record RelocationPlan(IReadOnlyList<PlanTask> Tasks)
 {
+    public RelocationPlan ChangeStatus(string taskId, PlanTaskStatus newStatus)
+    {
+        var target = FindTask(taskId);
+
+        EnsureDependencyIsDone(target, newStatus);
+
+        EnsureNoStartedDependents(target, newStatus);
+
+        var newList = Tasks
+            .Select(task => task.Id == taskId ? task with { Status = newStatus } : task)
+            .ToList();
+
+        return this with { Tasks = newList };
+    }
+
+    public IReadOnlyList<PlanTask> ReadyTasks()
+    {
+        IReadOnlyList<PlanTask> readyTasks = Tasks
+            .Where(task => task.Status == PlanTaskStatus.ToDo && task.Dependencies.All(dependencyId => FindTask(dependencyId).Status == PlanTaskStatus.Done))
+            .ToList();
+
+        return readyTasks;
+    }
+
+    private PlanTask FindTask(string taskId)
+    {
+        var target = Tasks.SingleOrDefault(task => task.Id == taskId);
+        if (target is null)
+        {
+            throw new InvalidStatusTransitionException($"Task '{taskId}' is not in the plan.");
+        }
+
+        return target;
+    }
+
     private void EnsureDependencyIsDone(PlanTask target, PlanTaskStatus newStatus)
     {
         if (newStatus == PlanTaskStatus.Done)
@@ -11,7 +50,8 @@ public record RelocationPlan(IReadOnlyList<PlanTask> Tasks)
             List<string> unfinishedDependencies = [];
             foreach (var dependencyId in target.Dependencies)
             {
-                var taskDependency = Tasks.Single(task => task.Id == dependencyId);
+                var taskDependency = FindTask(dependencyId);
+
                 if (taskDependency.Status != PlanTaskStatus.Done)
                 {
                     unfinishedDependencies.Add(dependencyId);
@@ -29,38 +69,18 @@ public record RelocationPlan(IReadOnlyList<PlanTask> Tasks)
     {
         if (target.Status == PlanTaskStatus.Done && newStatus != PlanTaskStatus.Done)
         {
-            List<string> related = [];
+            List<string> startedDependents = [];
             foreach (var task in Tasks)
             {
                 if (task.Dependencies.Contains(target.Id) && task.Status != PlanTaskStatus.ToDo)
                 {
-                    related.Add(task.Id);
+                    startedDependents.Add(task.Id);
                 }
             }
-            if (related.Count > 0)
+            if (startedDependents.Count > 0)
             {
-                throw new InvalidStatusTransitionException($"Cannot reopen: '{target.Id}': dependent tasks already started: {string.Join(", ", related)}.");
+                throw new InvalidStatusTransitionException($"Cannot reopen '{target.Id}': dependent tasks already started: {string.Join(", ", startedDependents)}.");
             }
         }
-    }
-
-    public RelocationPlan ChangeStatus(string taskId, PlanTaskStatus newStatus)
-    {
-        var target = Tasks.SingleOrDefault(task => task.Id == taskId);
-
-        if (target == null)
-        {
-            throw new InvalidStatusTransitionException($"Task '{taskId} is not in the plan.");
-        }
-
-        EnsureDependencyIsDone(target, newStatus);
-
-        EnsureNoStartedDependents(target, newStatus);
-
-        var newList = Tasks
-            .Select(task => task.Id == taskId ? task with { Status = newStatus } : task)
-            .ToList();
-
-        return this with { Tasks = newList };
     }
 }

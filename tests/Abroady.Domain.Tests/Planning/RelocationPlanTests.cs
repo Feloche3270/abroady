@@ -87,4 +87,21 @@ public class RelocationPlanTests
 
         Assert.Contains("b", exception.Message);
     }
+
+    [Fact]
+    public void ReadyTasks_ReadyTask_ListReadyTask()
+    {
+        var plan = new RelocationPlan([
+            TestPlanTask.CreatePlanTask("toDo", PlanTaskStatus.ToDo, ["done"]), 
+            TestPlanTask.CreatePlanTask("done", PlanTaskStatus.Done),
+            TestPlanTask.CreatePlanTask("toDo2", PlanTaskStatus.ToDo, ["inProgress"]),
+            TestPlanTask.CreatePlanTask("inProgress", PlanTaskStatus.InProgress)]
+            );
+
+        var readyTasks = plan.ReadyTasks();
+        var actual = readyTasks.Single(task => task.Id == "toDo");
+
+        Assert.Equal(["toDo"], readyTasks.Select(task => task.Id));
+    }
+
 }
