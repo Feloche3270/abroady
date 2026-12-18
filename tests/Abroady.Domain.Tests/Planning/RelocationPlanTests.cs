@@ -1,0 +1,68 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Text;
+
+using Abroady.Domain.Catalogue;
+using Abroady.Domain.Planning;
+using Abroady.Domain.Profiles;
+using Abroady.Domain.Tests.Fakes;
+
+namespace Abroady.Domain.Tests.Planning;
+
+public class RelocationPlanTests
+{
+    [Fact]
+    public void ChangeStatus_AllowedChange_UpdatesStatus()
+    {
+        var plan = new RelocationPlan([TestPlanTask.CreatePlanTask("a", PlanTaskStatus.ToDo)]);
+        var newPlan = plan.ChangeStatus("a", PlanTaskStatus.InProgress);
+        var actual = newPlan.Tasks.Single(task => task.Id == "a");
+
+        Assert.Equal("a", actual.Id);
+        Assert.Equal(PlanTaskStatus.InProgress, actual.Status);
+    }
+
+    [Fact]
+    public void ChangeStatus_CompleteWithDependencyNotDone_Throws()
+    {
+        var plan = new RelocationPlan([TestPlanTask.CreatePlanTask("a", PlanTaskStatus.ToDo, ["notDone"]), TestPlanTask.CreatePlanTask("notDone", PlanTaskStatus.InProgress)]);
+
+        var exception = Assert.Throws<InvalidStatusTransitionException>(() => plan.ChangeStatus("a", PlanTaskStatus.Done));
+
+        Assert.Contains("notDone", exception.Message);
+    }
+
+    [Fact]
+    public void ChangeStatus_CompleteWithDependenciesDone_UpdatesStatus()
+    {
+        var plan = new RelocationPlan([TestPlanTask.CreatePlanTask("a", PlanTaskStatus.ToDo, ["done"]), TestPlanTask.CreatePlanTask("done", PlanTaskStatus.Done)]);
+
+        var newPlan = plan.ChangeStatus("a", PlanTaskStatus.Done);
+        var actual = newPlan.Tasks.Single(task => task.Id == "a");
+
+        Assert.Equal("a", actual.Id);
+        Assert.Equal(PlanTaskStatus.Done, actual.Status);
+    }
+
+    [Fact]
+    public void ChangeStatus_StartWithDependencyNotDone_UpdatesStatus()
+    {
+        var plan = new RelocationPlan([TestPlanTask.CreatePlanTask("a", PlanTaskStatus.ToDo, ["notDone"]), TestPlanTask.CreatePlanTask("notDone", PlanTaskStatus.InProgress)]);
+
+        var newPlan = plan.ChangeStatus("a", PlanTaskStatus.InProgress);
+        var actual = newPlan.Tasks.Single(task => task.Id == "a");
+
+        Assert.Equal("a", actual.Id);
+        Assert.Equal(PlanTaskStatus.InProgress, actual.Status);
+    }
+
+    [Fact]
+    public void ChangeStatus_UnknownTask_Throws()
+    {
+        var plan = new RelocationPlan([TestPlanTask.CreatePlanTask("a", PlanTaskStatus.ToDo, ["notDone"]), TestPlanTask.CreatePlanTask("notDone", PlanTaskStatus.InProgress)]);
+
+        var exception = Assert.Throws<InvalidStatusTransitionException>(() => plan.ChangeStatus("b", PlanTaskStatus.Done));
+
+        Assert.Contains("b", exception.Message);
+    }
+}
