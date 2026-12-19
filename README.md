@@ -65,6 +65,23 @@ The main rule of a plan is: **no task is due later than any task that depends on
 
 To apply this rule, tasks are visited in reverse dependency order, so each due date is final before it's pushed down to the task's dependencies, in a single pass.
 
+### Task statuses
+
+A plan task is to do, in progress or done. Every status change is allowed, except:
+
+- completing a task whose dependencies aren't all done
+- reopening a done task while a task that depends on it has started
+
+A refused change throws an `InvalidStatusTransitionException`.
+
+The plan shows the tasks that are:
+
+- ready now: to do, with all their dependencies done
+- blocked: not done, with the dependencies that block them
+- overdue: not done, with a due date before today
+
+Today's date is passed in by the caller: the domain doesn't read the clock, which keeps it easy to test.
+
 ## License
 
 All rights reserved. See [LICENSE](LICENSE).
