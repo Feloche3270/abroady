@@ -9,9 +9,9 @@ namespace Abroady.Domain.Tests.Fakes;
 
 public class TestPlanTask
 {
-    public static PlanTask CreatePlanTask(string id, PlanTaskStatus status, IReadOnlyList<string>? dependencies = null)
+    public static PlanTask CreatePlanTask(string id, PlanTaskStatus status, IReadOnlyList<string>? dependencies = null, DateOnly? dueDate = null)
     {
-        PlanTask Tasks = new(Id: id, Title: "Fake Title", Dependencies: dependencies ?? [], DueDate: new DateOnly(2027, 1, 10), Status: status);
-        return Tasks;
+        PlanTask tasks = new(Id: id, Title: "Fake Title", Dependencies: dependencies ?? [], DueDate: dueDate, Status: status);
+        return tasks;
     }
 }

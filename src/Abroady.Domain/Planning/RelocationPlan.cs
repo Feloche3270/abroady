@@ -58,6 +58,20 @@ public record RelocationPlan(IReadOnlyList<PlanTask> Tasks)
         return blockedTasks;
     }
 
+    public IReadOnlyList<PlanTask> OverdueTasks(DateOnly today)
+    {
+        List<PlanTask> overdueTasks = [];
+        foreach (var task in Tasks)
+        {
+            if (task.Status != PlanTaskStatus.Done && task.DueDate < today)
+            {
+                overdueTasks.Add(task);
+            }
+        }
+
+        return overdueTasks;
+    }
+
     private PlanTask FindTask(string taskId)
     {
         var target = Tasks.SingleOrDefault(task => task.Id == taskId);

@@ -7,6 +7,8 @@ using Abroady.Domain.Planning;
 using Abroady.Domain.Profiles;
 using Abroady.Domain.Tests.Fakes;
 
+using Microsoft.VisualBasic;
+
 namespace Abroady.Domain.Tests.Planning;
 
 public class RelocationPlanTests
@@ -159,5 +161,60 @@ public class RelocationPlanTests
         var blockedTasks = plan.BlockedTasks();
 
         Assert.Empty(blockedTasks);
+    }
+
+    [Fact]
+    public void OverdueTasks_DueYesterdayNotDone_IsOverdue()
+    {
+        DateOnly dueDate = new DateOnly(2026, 12, 18);
+        DateOnly today = new DateOnly(2026, 12, 19);
+        var plan = new RelocationPlan([
+            TestPlanTask.CreatePlanTask("toDo", PlanTaskStatus.ToDo, dueDate: dueDate)
+            ]);
+
+        var overdueTasks = plan.OverdueTasks(today);
+
+        Assert.Equal(["toDo"], overdueTasks.Select(task => task.Id));
+    }
+
+    [Fact]
+    public void OverdueTasks_DueToday_IsNotOverdue()
+    {
+        DateOnly dueDate = new DateOnly(2026, 12, 19);
+        DateOnly today = new DateOnly(2026, 12, 19);
+        var plan = new RelocationPlan([
+            TestPlanTask.CreatePlanTask("toDo", PlanTaskStatus.ToDo, dueDate: dueDate)
+            ]);
+
+        var overdueTasks = plan.OverdueTasks(today);
+
+        Assert.Empty(overdueTasks);
+    }
+
+    [Fact]
+    public void OverdueTasks_DueYesterdayDone_IsNotOverdue()
+    {
+        DateOnly dueDate = new DateOnly(2026, 12, 18);
+        DateOnly today = new DateOnly(2026, 12, 19);
+        var plan = new RelocationPlan([
+            TestPlanTask.CreatePlanTask("done", PlanTaskStatus.Done, dueDate: dueDate)
+            ]);
+
+        var overdueTasks = plan.OverdueTasks(today);
+
+        Assert.Empty(overdueTasks);
+    }
+
+    [Fact]
+    public void OverdueTasks_NoDueDate_IsNotOverdue()
+    {
+        DateOnly today = new DateOnly(2026, 12, 19);
+        var plan = new RelocationPlan([
+            TestPlanTask.CreatePlanTask("toDo", PlanTaskStatus.ToDo)
+            ]);
+
+        var overdueTasks = plan.OverdueTasks(today);
+
+        Assert.Empty(overdueTasks);
     }
 }
