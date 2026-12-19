@@ -32,6 +32,32 @@ public record RelocationPlan(IReadOnlyList<PlanTask> Tasks)
         return readyTasks;
     }
 
+    public IReadOnlyList<BlockedTask> BlockedTasks()
+    {
+        List<BlockedTask> blockedTasks = [];
+        foreach (var task in Tasks)
+        {
+            List<string> blockingDependencies = [];
+            if (task.Status != PlanTaskStatus.Done)
+            {
+                foreach (var dependency in task.Dependencies)
+                {
+                    var target = FindTask(dependency);
+                    if (target.Status != PlanTaskStatus.Done)
+                    {
+                        blockingDependencies.Add(dependency);
+                    }
+                }
+            }
+            if (blockingDependencies.Count != 0)
+            {
+                blockedTasks.Add(new BlockedTask(task, blockingDependencies));
+            }
+        }
+
+        return blockedTasks;
+    }
+
     private PlanTask FindTask(string taskId)
     {
         var target = Tasks.SingleOrDefault(task => task.Id == taskId);

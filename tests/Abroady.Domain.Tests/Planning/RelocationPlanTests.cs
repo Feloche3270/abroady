@@ -92,16 +92,72 @@ public class RelocationPlanTests
     public void ReadyTasks_ReadyTask_ListReadyTask()
     {
         var plan = new RelocationPlan([
-            TestPlanTask.CreatePlanTask("toDo", PlanTaskStatus.ToDo, ["done"]), 
+            TestPlanTask.CreatePlanTask("toDo", PlanTaskStatus.ToDo, ["done"]),
             TestPlanTask.CreatePlanTask("done", PlanTaskStatus.Done),
             TestPlanTask.CreatePlanTask("toDo2", PlanTaskStatus.ToDo, ["inProgress"]),
             TestPlanTask.CreatePlanTask("inProgress", PlanTaskStatus.InProgress)]
             );
 
         var readyTasks = plan.ReadyTasks();
-        var actual = readyTasks.Single(task => task.Id == "toDo");
 
         Assert.Equal(["toDo"], readyTasks.Select(task => task.Id));
     }
 
+    [Fact]
+    public void BlockedTasks_UnfinishedDependency_ReturnsTaskWithDependency()
+    {
+        var plan = new RelocationPlan([
+            TestPlanTask.CreatePlanTask("toDo", PlanTaskStatus.ToDo, ["inProgress"]),
+            TestPlanTask.CreatePlanTask("inProgress", PlanTaskStatus.InProgress)]
+            );
+
+        var blockedTasks = plan.BlockedTasks();
+        var blocked = blockedTasks.Single(task => task.PlanTask.Id == "toDo");
+
+        Assert.Equal(["toDo"], blockedTasks.Select(task => task.PlanTask.Id));
+        Assert.Equal(["inProgress"], blocked.BlockingDependencies);
+    }
+
+    [Fact]
+    public void BlockedTasks_SomeDependenciesDone_ListsOnlyUnfinishedOnes()
+    {
+        var plan = new RelocationPlan([
+            TestPlanTask.CreatePlanTask("toDo", PlanTaskStatus.ToDo, ["inProgress", "inProgress2", "done"]),
+            TestPlanTask.CreatePlanTask("inProgress", PlanTaskStatus.InProgress),
+            TestPlanTask.CreatePlanTask("inProgress2", PlanTaskStatus.InProgress),
+            TestPlanTask.CreatePlanTask("done", PlanTaskStatus.Done)]
+            );
+
+        var blockedTasks = plan.BlockedTasks();
+        var blocked = blockedTasks.Single(task => task.PlanTask.Id == "toDo");
+
+        Assert.Equal(["toDo"], blockedTasks.Select(task => task.PlanTask.Id));
+        Assert.Equal(["inProgress", "inProgress2"], blocked.BlockingDependencies);
+    }
+
+    [Fact]
+    public void BlockedTasks_DependenciesDone_ReturnsNoBlockedTask()
+    {
+        var plan = new RelocationPlan([
+            TestPlanTask.CreatePlanTask("toDo", PlanTaskStatus.ToDo, ["done"]),
+            TestPlanTask.CreatePlanTask("done", PlanTaskStatus.Done)]
+            );
+
+        var blockedTasks = plan.BlockedTasks();
+
+        Assert.Empty(blockedTasks);
+    }
+
+    [Fact]
+    public void BlockedTasks_DependenciesNotDoneTaskDone_ReturnsNoBlockedTask()
+    {
+        var plan = new RelocationPlan([
+            TestPlanTask.CreatePlanTask("done", PlanTaskStatus.Done, ["toDo"]),
+            TestPlanTask.CreatePlanTask("toDo", PlanTaskStatus.ToDo)]
+            );
+
+        var blockedTasks = plan.BlockedTasks();
+
+        Assert.Empty(blockedTasks);
+    }
 }
