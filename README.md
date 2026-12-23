@@ -82,6 +82,35 @@ The plan shows the tasks that are:
 
 Today's date is passed in by the caller: the domain doesn't read the clock, which keeps it easy to test.
 
+### Country catalogues
+
+Each country has one JSON file in `catalogues/`, named by its country code: `dk.json` for Denmark. It lists the tasks to complete when moving there.
+
+Each task has:
+
+- `id` and `title`
+- `dependencies`: ids of other tasks in the file
+- `conditions`: who the task applies to. Types: `euCitizen`, `housing`, `signedContract`
+- `deadline`: `null`, or one of these types:
+  - `fromArrival` or `fromJobStart`, with a number of `days` (negative = before)
+  - `fixedDate`, with a `date`
+- `sources`: at least one official URL
+- `lastVerified`: the date the task was checked against its sources
+
+```json
+{
+  "id": "tax-card",
+  "title": "Get your tax card",
+  "dependencies": [],
+  "conditions": [{ "type": "signedContract", "requires": true }],
+  "deadline": { "type": "fromJobStart", "days": -14 },
+  "sources": ["https://skat.dk/en-us/businesses/employees-and-pay/non-danish-labour/get-a-tax-card-as-a-non-danish-employee?oid=2244407"],
+  "lastVerified": "2026-12-23"
+}
+```
+
+Only official sources are used. Adding a country means adding a file, with no new code as long as the existing condition and deadline types are enough.
+
 ## License
 
 All rights reserved. See [LICENSE](LICENSE).
