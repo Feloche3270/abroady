@@ -1,0 +1,104 @@
+[
+  {
+    "id": "housing",
+    "title": "Find housing",
+    "dependencies": [],
+    "conditions": [
+      {
+        "type": "housing",
+        "requires": false
+      }
+    ],
+    "deadline": null,
+    "sources": [ "https://ihcph.kk.dk/registration-guidance/step-by-step-guide-eu-citizens" ],
+    "lastVerified": "2026-12-23"
+  },
+  {
+    "id": "eu-residence-document",
+    "title": "Get your EU residence document",
+    "dependencies": [],
+    "conditions": [
+      {
+        "type": "euCitizen",
+        "requires": true
+      }
+    ],
+    "deadline": {
+      "type": "fromArrival",
+      "days": 89
+    },
+    "sources": [ "https://lifeindenmark.borger.dk/settle-in-denmark/residence-in-denmark/residence-in-denmark-for-eu-eea-swiss-citizens" ],
+    "lastVerified": "2026-12-23"
+  },
+  {
+    "id": "cpr-number",
+    "title": "Get your CPR number",
+    "dependencies": [ "housing", "eu-residence-document" ],
+    "conditions": [],
+    "deadline": null,
+    "sources": [ "https://ihcph.kk.dk/registration-guidance/step-by-step-guide-eu-citizens" ],
+    "lastVerified": "2026-12-23"
+  },
+  {
+    "id": "health-card",
+    "title": "Receive your yellow health insurance card",
+    "dependencies": [ "cpr-number" ],
+    "conditions": [],
+    "deadline": null,
+    "sources": [ "https://lifeindenmark.borger.dk/healthcare/health-insurance/health-insurance-card" ],
+    "lastVerified": "2026-12-23"
+  },
+  {
+    "id": "mitid",
+    "title": "Get MitID",
+    "dependencies": [],
+    "conditions": [],
+    "deadline": null,
+    "sources": [ "https://lifeindenmark.borger.dk/apps-and-digital-services/mitid" ],
+    "lastVerified": "2026-12-23"
+  },
+  {
+    "id": "tax-card",
+    "title": "Get your tax card",
+    "dependencies": [],
+    "conditions": [
+      {
+        "type": "signedContract",
+        "requires": true
+      }
+    ],
+    "deadline": {
+      "type": "fromJobStart",
+      "days": -14
+    },
+    "sources": [ "https://skat.dk/en-us/businesses/employees-and-pay/non-danish-labour/get-a-tax-card-as-a-non-danish-employee?oid=2244407" ],
+    "lastVerified": "2026-12-23"
+  },
+  {
+    "id": "bank-account",
+    "title": "Get a Danish bank account",
+    "dependencies": [ "cpr-number" ],
+    "conditions": [],
+    "deadline": null,
+    "sources": [ "https://lifeindenmark.borger.dk/theme/when-you-arrive" ],
+    "lastVerified": "2026-12-23"
+  },
+  {
+    "id": "nemkonto",
+    "title": "Assign a bank account as your NemKonto",
+    "dependencies": [ "cpr-number" ],
+    "conditions": [],
+    "deadline": null,
+    "sources": [ "https://lifeindenmark.borger.dk/apps-and-digital-services/nemkonto-your-public-bank-account" ],
+    "lastVerified": "2026-12-23"
+  },
+  {
+    "id": "digital-post",
+    "title": "Log in Digital Post",
+    "dependencies": [ "cpr-number", "mitid" ],
+    "conditions": [],
+    "deadline": null,
+    "sources": [ "https://lifeindenmark.borger.dk/apps-and-digital-services/Digital-Post" ],
+    "lastVerified": "2026-12-23"
+  }
+]
