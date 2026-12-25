@@ -7,7 +7,7 @@ using Abroady.Domain.Profiles;
 
 namespace Abroady.Domain.Tests.Fakes;
 
-public class TestPlanTask
+public static class TestPlanTask
 {
     public static PlanTask CreatePlanTask(string id, PlanTaskStatus status, IReadOnlyList<string>? dependencies = null, DateOnly? dueDate = null)
     {
