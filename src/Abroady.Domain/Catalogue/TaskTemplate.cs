@@ -8,5 +8,7 @@ public record TaskTemplate(
     string Title,
     IReadOnlyList<string> Dependencies,
     IReadOnlyList<ICondition> Conditions,
+    IReadOnlyList<string> Sources,
+    DateOnly LastVerified,
     IDeadlineRule? Deadline = null
     );
