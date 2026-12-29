@@ -50,7 +50,7 @@ public class CatalogueMapperTests
     [Fact]
     public void Map_FixedDate_CreatesDeadlineRules()
     {
-        TaskDto dto = CreateDto(deadlineJson: """{"type": "fixedDate", "date": "2027-01-10"}""");
+        TaskDto dto = CreateDto(conditions: [], deadlineJson: """{"type": "fixedDate", "date": "2027-01-10"}""");
 
         List<TaskDto> dtos = [dto];
 
@@ -63,20 +63,20 @@ public class CatalogueMapperTests
     [Fact]
     public void Map_FromJobStart_CreatesArrivalDeadline()
     {
-        var dto = CreateDto(deadlineJson: """{ "type": "fromJobStart", "days": -14 }""");
+        var dto = CreateDto(conditions: [], deadlineJson: """{ "type": "fromJobStart", "days": -14 }""");
 
         List<TaskDto> dtos = [dto];
 
         var tasks = CatalogueMapper.Map(dtos);
         var task = Assert.Single(tasks);
 
-        Assert.Equal(new JobStartDeadline(15), task.Deadline);
+        Assert.Equal(new JobStartDeadline(-14), task.Deadline);
     }
 
     [Fact]
     public void Map_FromArrivalDeadline_CreatesArrivalDeadline()
     {
-        var dto = CreateDto(deadlineJson: """{ "type": "fromArrival", "days": 15 }""");
+        var dto = CreateDto(conditions: [], deadlineJson: """{ "type": "fromArrival", "days": 15 }""");
 
         List<TaskDto> dtos = [dto];
 

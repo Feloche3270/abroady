@@ -2,9 +2,11 @@
 using System.Collections.Generic;
 using System.Reflection;
 using System.Text;
+using System.Text.Json;
 
 using Abroady.Domain.Catalogue;
 using Abroady.Domain.Catalogue.Conditions;
+using Abroady.Domain.Catalogue.Deadlines;
 
 namespace Abroady.Infrastructure.Catalogues;
 
@@ -78,12 +80,14 @@ public static class CatalogueMapper
             mistakes.Add($"Task '{dto.Id}': 'lastVerified' is missing or isn't a date (yyyy-MM-dd).");
         }
 
+        var deadline = ToDeadline(dto.Deadline, mistakes, dto.Id);
+
         if (dto.Id is null || dto.Title is null || dto.Dependencies is null || dto.Conditions is null || dto.Sources is null || dto.Sources.Count == 0 || !isDateValid)
         {
             return null;
         }
 
-        return new TaskTemplate(dto.Id, dto.Title, dto.Dependencies, conditions, dto.Sources, lastVerified);
+        return new TaskTemplate(dto.Id, dto.Title, dto.Dependencies, conditions, dto.Sources, lastVerified, deadline);
     }
 
     private static ICondition? ToCondition(ConditionDto dto, List<string> mistakes, string? taskId)
@@ -110,4 +114,41 @@ public static class CatalogueMapper
         return condition;
     }
 
+
+    private static IDeadlineRule? ToDeadline(JsonElement element, List<string> mistakes, string? taskId)
+    {
+        if (element.ValueKind is JsonValueKind.Undefined)
+        {
+            mistakes.Add($"Task '{taskId}': 'deadline' is missing.");
+            return null;
+        }
+
+        if (element.ValueKind is JsonValueKind.Null)
+        {
+            return null;
+        }
+
+        var dto = element.Deserialize<DeadlineDto>(JsonSerializerOptions.Web);
+
+        if (dto is null)
+        {
+            return null;
+        }
+
+        IDeadlineRule? deadline = dto.Type switch
+        {
+            "fromArrival" when dto.Days is not null => new ArrivalDeadline(dto.Days.Value),
+            "fixedDate" when DateOnly.TryParseExact(dto.Date, "yyyy-MM-dd", out var date) => new FixedDateDeadline(date),
+            "fromJobStart" when dto.Days is not null => new JobStartDeadline(dto.Days.Value),
+            _ => null,
+        };
+
+
+        if (deadline is null)
+        {
+            mistakes.Add($"Task '{taskId}': deadline '{dto.Type}' has an unknown type, or its 'days' or 'date' is missing or invalid.");
+        }
+
+        return deadline;
+    }
 }
