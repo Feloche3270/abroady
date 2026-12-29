@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Text;
 using System.Text.Json;
 
@@ -86,8 +87,82 @@ public class CatalogueMapperTests
         Assert.Equal(new ArrivalDeadline(15), task.Deadline);
     }
 
-    private static TaskDto CreateDto(IReadOnlyList<ConditionDto>? conditions = null, string deadlineJson = "null")
+    [Fact]
+    public void Map_UnknownConditionType_Throws()
     {
-        return new TaskDto("id-helper", "title helper", [], conditions, JsonSerializer.Deserialize<JsonElement>(deadlineJson), ["https://..."], "2026-12-29");
+        var dto = CreateDto(conditions: [new ConditionDto("hosing", true)], deadlineJson: """{ "type": "fromArrival", "days": 15 }""");
+
+        List<TaskDto> dtos = [dto];
+
+        var exception = Assert.Throws<InvalidCatalogueException>(() => CatalogueMapper.Map(dtos));
+
+        Assert.Contains("hosing", exception.Message);
+    }
+
+    [Fact]
+    public void Map_UnknownDeadlineType_Throws()
+    {
+        var dto = CreateDto(conditions: [], deadlineJson: """{ "type": "fromArival", "days": 15 }""");
+
+        List<TaskDto> dtos = [dto];
+
+        var exception = Assert.Throws<InvalidCatalogueException>(() => CatalogueMapper.Map(dtos));
+
+        Assert.Contains("fromArival", exception.Message);
+    }
+
+    [Fact]
+    public void Map_InvalidFixedDate_Throws()
+    {
+        var dto = CreateDto(conditions: [], deadlineJson: """{ "type": "fixedDate", "date": "2027-13-45" }""");
+
+        List<TaskDto> dtos = [dto];
+
+
+        var exception = Assert.Throws<InvalidCatalogueException>(() => CatalogueMapper.Map(dtos));
+
+        Assert.Contains("fixedDate", exception.Message);
+    }
+
+    [Fact]
+    public void Map_MissingDeadline_Throws()
+    {
+        var dto = CreateDto(conditions: []) with { Deadline = default };
+
+        List<TaskDto> dtos = [dto];
+
+        var exception = Assert.Throws<InvalidCatalogueException>(() => CatalogueMapper.Map(dtos));
+
+        Assert.Contains("deadline", exception.Message);
+    }
+
+    [Fact]
+    public void Map_NoSource_Throws()
+    {
+        var dto = CreateDto(conditions: []) with { Sources = [] };
+
+        List<TaskDto> dtos = [dto];
+
+        var exception = Assert.Throws<InvalidCatalogueException>(() => CatalogueMapper.Map(dtos));
+
+        Assert.Contains("sources", exception.Message);
+    }
+
+    [Fact]
+    public void Map_TwoMistakesInOneTask_ReportsBoth()
+    {
+        var dto = CreateDto(conditions: [new ConditionDto("hosing", true)]) with { Title = null };
+
+        List<TaskDto> dtos = [dto];
+
+        var exception = Assert.Throws<InvalidCatalogueException>(() => CatalogueMapper.Map(dtos));
+
+        Assert.Contains("title", exception.Message);
+        Assert.Contains("hosing", exception.Message);
+    }
+
+    private static TaskDto CreateDto(string id = "id-helper", string title = "title helper", IReadOnlyList<ConditionDto>? conditions = null, string deadlineJson = "null")
+    {
+        return new TaskDto(Id: id, Title: title, [], conditions, JsonSerializer.Deserialize<JsonElement>(deadlineJson), Sources: ["https://..."], "2026-12-29");
     }
 }
