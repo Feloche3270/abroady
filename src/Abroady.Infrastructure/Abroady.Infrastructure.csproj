@@ -4,4 +4,10 @@
     <ProjectReference Include="..\Abroady.Domain\Abroady.Domain.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Content Include="..\..\catalogues\*.json"
+             Link="catalogues\%(Filename)%(Extension)"
+             CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
 </Project>

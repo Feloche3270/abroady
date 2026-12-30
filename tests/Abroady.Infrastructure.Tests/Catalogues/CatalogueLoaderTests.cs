@@ -40,4 +40,24 @@ public class CatalogueLoaderTests
         Assert.Contains("title", exception.Message);
         Assert.Contains("dk.json", exception.Message);
     }
+
+    [Fact]
+    public void LoadAll_RealCatalogues_LoadsDenmark()
+    {
+        var directory = Path.Combine(AppContext.BaseDirectory, "catalogues");
+        var catalogues = CatalogueLoader.LoadAll(directory);
+
+        Assert.Contains("DK", catalogues.Keys);
+        Assert.NotEmpty(catalogues["DK"]);
+    }
+
+    [Fact]
+    public void LoadAll_EmptyFolder_Throws()
+    {
+        var directory = Directory.CreateTempSubdirectory().FullName;
+
+        var exception = Assert.Throws<InvalidCatalogueException>(() => CatalogueLoader.LoadAll(directory));
+
+        Assert.Contains("No catalogue file found", exception.Message);
+    }
 }
