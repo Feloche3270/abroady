@@ -23,6 +23,7 @@ Prerequisites: [.NET 10 SDK](https://dotnet.microsoft.com/download)
 ```
 dotnet build
 dotnet test
+dotnet run --project src/Abroady.Api
 ```
 
 ## Design
@@ -110,6 +111,23 @@ Each task has:
 ```
 
 Only official sources are used. Adding a country means adding a file, with no new code as long as the existing condition and deadline types are enough.
+
+### Catalogue validation
+
+All country catalogues are loaded when the app starts, and an invalid one stops it. The app never runs with wrong data.
+
+Each file is checked in two steps:
+
+1. Every task is read, and all the mistakes of the file are reported together: missing fields, unknown condition or deadline types, invalid dates, no source.
+2. Once every task is readable, the dependencies are checked: duplicate ids, unknown dependencies and cycles.
+
+The error names the file, the task and the problem:
+
+```
+Error in dk.json: Task 'eu-residence-document': deadline 'fromArival' has an unknown type, or its 'days' or 'date' is missing or invalid.
+```
+
+The `Infrastructure` project reads the files and turns them into domain objects. The `Domain` project knows nothing about JSON.
 
 ## License
 
