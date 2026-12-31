@@ -1,3 +1,5 @@
+using Abroady.Infrastructure.Catalogues;
+
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
@@ -5,6 +7,11 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddControllers();
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
+
+var directory = Path.Combine(AppContext.BaseDirectory, "catalogues");
+var catalogues = CatalogueLoader.LoadAll(directory);
+
+builder.Services.AddSingleton(catalogues);
 
 var app = builder.Build();
 

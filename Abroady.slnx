@@ -2,8 +2,10 @@
   <Folder Name="/src/">
     <Project Path="src/Abroady.Api/Abroady.Api.csproj" />
     <Project Path="src/Abroady.Domain/Abroady.Domain.csproj" />
+    <Project Path="src/Abroady.Infrastructure/Abroady.Infrastructure.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/Abroady.Domain.Tests/Abroady.Domain.Tests.csproj" />
+    <Project Path="tests/Abroady.Infrastructure.Tests/Abroady.Infrastructure.Tests.csproj" />
   </Folder>
 </Solution>

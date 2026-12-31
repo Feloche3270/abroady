@@ -13,7 +13,7 @@ public class PlanGeneratorTests
     [Fact]
     public void Generate_SelectedTask_CopiesIdAndTitle()
     {
-        TaskTemplate a = new("a", "Task A", [], []);
+        TaskTemplate a = TestTemplates.CreateTaskTemplate("a", title: "Task A");
         List<TaskTemplate> tasks = [a];
         RelocationProfile profile = TestProfiles.CreateProfile();
 
@@ -30,7 +30,7 @@ public class PlanGeneratorTests
     {
         DateOnly arrivalDate = new DateOnly(2027, 1, 10);
         ArrivalDeadline deadline = new(5);
-        TaskTemplate a = new("a", "Task A", [], [], deadline);
+        TaskTemplate a = TestTemplates.CreateTaskTemplate("a", deadline: deadline);
         List<TaskTemplate> tasks = [a];
         RelocationProfile profile = TestProfiles.CreateProfile(arrivalDate: arrivalDate);
 
@@ -43,7 +43,7 @@ public class PlanGeneratorTests
     [Fact]
     public void Generate_TaskWithoutDeadlineRule_HasNoDueDate()
     {
-        TaskTemplate a = new("a", "Task A", [], []);
+        TaskTemplate a = TestTemplates.CreateTaskTemplate("a");
         List<TaskTemplate> tasks = [a];
         RelocationProfile profile = TestProfiles.CreateProfile();
 
@@ -57,9 +57,9 @@ public class PlanGeneratorTests
     public void Generate_DependencyNotApplicable_RemovedFromPlanTask()
     {
         FakeCondition notMet = new(IsMet: false);
-        TaskTemplate housing = new("housing", "Housing", [], []);
-        TaskTemplate workVisa = new("work-visa", "Work visa", [], [notMet]);
-        TaskTemplate taxCard = new("tax-card", "Tax card", ["housing", "work-visa"], []);
+        TaskTemplate housing = TestTemplates.CreateTaskTemplate("housing");
+        TaskTemplate workVisa = TestTemplates.CreateTaskTemplate("work-visa", conditions: [notMet]);
+        TaskTemplate taxCard = TestTemplates.CreateTaskTemplate("tax-card", dependencies: ["housing", "work-visa"]);
         List<TaskTemplate> tasks = [housing, workVisa, taxCard];
         RelocationProfile profile = TestProfiles.CreateProfile();
 
@@ -74,8 +74,8 @@ public class PlanGeneratorTests
     {
         FixedDateDeadline deadlineA = new(new DateOnly(2027, 1, 1));
         FixedDateDeadline deadlineB = new(new DateOnly(2026, 12, 25));
-        TaskTemplate a = new("a", "Task A", [], [], deadlineA);
-        TaskTemplate b = new("b", "Task B", ["a"], [], deadlineB);
+        TaskTemplate a = TestTemplates.CreateTaskTemplate("a", deadline: deadlineA);
+        TaskTemplate b = TestTemplates.CreateTaskTemplate("b", dependencies: ["a"], deadline: deadlineB);
         List<TaskTemplate> tasks = [a, b];
         RelocationProfile profile = TestProfiles.CreateProfile();
 
@@ -91,9 +91,9 @@ public class PlanGeneratorTests
         FixedDateDeadline deadlineA = new(new DateOnly(2026, 12, 25));
         FixedDateDeadline deadlineB = new(new DateOnly(2027, 1, 1));
         FixedDateDeadline deadlineC = new(new DateOnly(2026, 12, 28));
-        TaskTemplate c = new("c", "Task C", [], [], deadlineC);
-        TaskTemplate b = new("b", "Task B", ["c"], [], deadlineB);
-        TaskTemplate a = new("a", "Task A", ["b"], [], deadlineA);
+        TaskTemplate c = TestTemplates.CreateTaskTemplate("c", deadline: deadlineC);
+        TaskTemplate b = TestTemplates.CreateTaskTemplate("b", dependencies: ["c"], deadline: deadlineB);
+        TaskTemplate a = TestTemplates.CreateTaskTemplate("a", dependencies: ["b"], deadline: deadlineA);
         List<TaskTemplate> tasks = [a, b, c];
         RelocationProfile profile = TestProfiles.CreateProfile();
 
@@ -110,8 +110,8 @@ public class PlanGeneratorTests
     {
         FixedDateDeadline deadlineA = new(new DateOnly(2026, 12, 20));
         FixedDateDeadline deadlineB = new(new DateOnly(2026, 12, 25));
-        TaskTemplate a = new("a", "Task A", [], [], deadlineA);
-        TaskTemplate b = new("b", "Task B", ["a"], [], deadlineB);
+        TaskTemplate a = TestTemplates.CreateTaskTemplate("a", deadline: deadlineA);
+        TaskTemplate b = TestTemplates.CreateTaskTemplate("b", dependencies: ["a"], deadline: deadlineB);
         List<TaskTemplate> tasks = [a, b];
         RelocationProfile profile = TestProfiles.CreateProfile();
 
@@ -127,9 +127,9 @@ public class PlanGeneratorTests
         FixedDateDeadline deadlineA = new(new DateOnly(2027, 1, 1));
         FixedDateDeadline deadlineB = new(new DateOnly(2026, 12, 25));
         FixedDateDeadline deadlineC = new(new DateOnly(2026, 12, 22));
-        TaskTemplate a = new("a", "Task A", [], [], deadlineA);
-        TaskTemplate b = new("b", "Task B", ["a"], [], deadlineB);
-        TaskTemplate c = new("c", "Task C", ["a"], [], deadlineC);
+        TaskTemplate a = TestTemplates.CreateTaskTemplate("a", deadline: deadlineA);
+        TaskTemplate b = TestTemplates.CreateTaskTemplate("b", dependencies: ["a"], deadline: deadlineB);
+        TaskTemplate c = TestTemplates.CreateTaskTemplate("c", dependencies: ["a"], deadline: deadlineC);
         List<TaskTemplate> tasks = [a, b, c];
         RelocationProfile profile = TestProfiles.CreateProfile();
 
@@ -143,8 +143,8 @@ public class PlanGeneratorTests
     public void Generate_DependencyWithoutDueDate_TakesTaskDueDate()
     {
         FixedDateDeadline deadlineB = new(new DateOnly(2026, 12, 25));
-        TaskTemplate a = new("a", "Task A", [], []);
-        TaskTemplate b = new("b", "Task B", ["a"], [], deadlineB);
+        TaskTemplate a = TestTemplates.CreateTaskTemplate("a");
+        TaskTemplate b = TestTemplates.CreateTaskTemplate("b", dependencies: ["a"], deadline: deadlineB);
         List<TaskTemplate> tasks = [a, b];
         RelocationProfile profile = TestProfiles.CreateProfile();
 
@@ -158,8 +158,8 @@ public class PlanGeneratorTests
     public void Generate_TaskWithoutDueDate_StaysWithoutDueDate()
     {
         FixedDateDeadline deadlineA = new(new DateOnly(2026, 12, 25));
-        TaskTemplate a = new("a", "Task A", [], [], deadlineA);
-        TaskTemplate b = new("b", "Task B", ["a"], []);
+        TaskTemplate a = TestTemplates.CreateTaskTemplate("a", deadline: deadlineA);
+        TaskTemplate b = TestTemplates.CreateTaskTemplate("b", dependencies: ["a"]);
         List<TaskTemplate> tasks = [a, b];
         RelocationProfile profile = TestProfiles.CreateProfile();
 

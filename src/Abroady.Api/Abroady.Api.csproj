@@ -8,4 +8,8 @@
     <ProjectReference Include="..\Abroady.Domain\Abroady.Domain.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <ProjectReference Include="..\Abroady.Infrastructure\Abroady.Infrastructure.csproj" />
+  </ItemGroup>
+
 </Project>

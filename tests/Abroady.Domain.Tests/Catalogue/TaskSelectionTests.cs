@@ -12,7 +12,8 @@ public class TaskSelectionTests
     [Fact]
     public void SelectApplicable_TemplateWithoutCondtitions_IsSelected()
     {
-        TaskTemplate a = new("a", "Task A", [], []);
+        TaskTemplate a = TestTemplates.CreateTaskTemplate("a");
+
         List<TaskTemplate> tasks = [a];
         RelocationProfile profile = TestProfiles.CreateProfile(isEuCitizen: true);
 
@@ -29,7 +30,8 @@ public class TaskSelectionTests
     {
         FakeCondition met = new(IsMet: true);
         FakeCondition notMet = new(IsMet: true);
-        TaskTemplate a = new("a", "Task A", [], [met, notMet]);
+
+        TaskTemplate a = TestTemplates.CreateTaskTemplate("a", conditions: [met, notMet]);
         List<TaskTemplate> tasks = [a];
         RelocationProfile profile = TestProfiles.CreateProfile();
 
@@ -44,8 +46,9 @@ public class TaskSelectionTests
     {
         FakeCondition met = new(IsMet: true);
         FakeCondition notMet = new(IsMet: false);
-        TaskTemplate a = new("a", "Task A", [], [met, notMet]);
-        TaskTemplate b = new("b", "Task B", [], []);
+
+        TaskTemplate a = TestTemplates.CreateTaskTemplate("a", conditions: [met, notMet]);
+        TaskTemplate b = TestTemplates.CreateTaskTemplate("b");
         List<TaskTemplate> tasks = [a, b];
         RelocationProfile profile = TestProfiles.CreateProfile();
 
@@ -62,9 +65,10 @@ public class TaskSelectionTests
     public void SelectApplicable_DependencyNotApplicable_DependencyIgnored()
     {
         FakeCondition notMet = new(IsMet: false);
-        TaskTemplate housing = new("housing", "Find a house", [], []);
-        TaskTemplate workVisa = new("work-visa", "Get the work visa", ["housing"], [notMet]);
-        TaskTemplate taxCard = new("tax-card", "Get the tax card", ["housing", "work-visa"], []);
+
+        TaskTemplate housing = TestTemplates.CreateTaskTemplate("housing");
+        TaskTemplate workVisa = TestTemplates.CreateTaskTemplate("work-visa", dependencies: ["housing"], conditions: [notMet]);
+        TaskTemplate taxCard = TestTemplates.CreateTaskTemplate("tax-card", dependencies: ["housing", "work-visa"]);
         List<TaskTemplate> tasks = [taxCard, housing, workVisa];
         RelocationProfile profile = TestProfiles.CreateProfile();
 
